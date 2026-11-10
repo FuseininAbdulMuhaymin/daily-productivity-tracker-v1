@@ -1,0 +1,15 @@
+﻿# Runtime dependencies for the FastAPI application
+fastapi
+uvicorn[standard]
+SQLAlchemy
+psycopg2-binary
+python-dotenv
+email-validator
+PyJWT
+python-multipart
+alembic
+pyjwt
+pwdlib[argon2]
+Pydantic-settings
+pyjwt
+httpx

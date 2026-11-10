@@ -1,0 +1,14 @@
+[User Browser] ---> clicks "Login with Google" ---> [FastAPI Backend]
+       ^                                                    |
+       | <--- redirects user to Google's login page <-------|
+       |
+[User logs in on Google]
+       |
+       v
+[Google redirects back to FastAPI] with a secret code (/auth/google/callback)
+       |
+       v
+[FastAPI Backend] trades secret code with Google for user profile (Email, Name)
+       |
+       v
+[FastAPI Backend] checks if user is in DB -> Creates a JWT token -> Sends to User
