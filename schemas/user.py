@@ -24,6 +24,8 @@ class UserOut(UserBase):
     created_at:datetime
     
 class TokenOut(BaseModel):
-    access_token
+    access_token:str
+    token_type:str = "bearer"
+    user:UserOut
     class Config:
         from_attributes = True

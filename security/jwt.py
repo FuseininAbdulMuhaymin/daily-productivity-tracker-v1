@@ -1,40 +1,50 @@
-import jwt
-from datetime import datetime,timedelta,timezone
-import os
-from typing import  Optional 
+from datetime import datetime, timedelta, timezone
+
+import jwt  # this is the PyJWT package
+from fastapi import Depends, HTTPException, status
+from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
+from sqlalchemy.orm import Session
+
+from config import settings
+from database import get_db
+from models .user import User
+
+bearer_scheme = HTTPBearer()
 
 
-SERECT_KEY = os.getenv("SECRECT_KEY", "changeme")
-ALGORITHM =  os.getenv("ALGORITHM","HS256")
-ACCESS_TOKEN_MINUTE = int(os.getenv("ACCESS_TOKEN_EXPIRE_MINUTE",30))
+def create_access_token(user_id: int) -> str:
+    """Make a JWT for this user."""
+    expire = datetime.now(timezone.utc) + timedelta(minutes=settings.jwt_expire_minutes)
+    payload = {
+        "sub": str(user_id),  # "subject" = who this token is about
+        "exp": expire,        # when the token stops working
+    }
+    return jwt.encode(payload, settings.jwt_secret_key, algorithm=settings.jwt_algorithm)
 
 
-def  create_access_token(data:dict,expire_delata:Optional[timedelta ] = None) ->  str:
-    """create   a jwt token
-    'data'  is what  you wnat to storage inside  the  toiken (e.g the user'' )
-    """
-    to_encode  = data.copy()
-    if expire_delata:
-        expire = datetime.now(timezone.utc) + expire_delata
-        
-    else:
-        expire = datetime.now(timezone.utc) + timezone(minutes=ACCESS_TOKEN_MINUTES)
-    
-    to_encode.update({"exp":expire})#Adding  expiry time to the token
-    encode_jwt = jwt.encode(to_encode,SERECT_KEY,algorithm = ALGORITHM)
-    return encode_jwt
-
-
-
-def decode_access_token(token:str) -> Optional[dict]:
-    """ 
-    Reads and  verifies a jwt token.
-    Return  the data inside it , or  None if it 's invalid/expire
-    """
-    
+def decode_access_token(token: str) -> int:
+    """Check a JWT and return the user id inside it."""
     try:
-        payload = jwt.decode(token,SECRET_KEY,algorithms=[ALGORITHMS])
-        return payload
-    
-    except jwt.InvalidTokenError:
-        return None
+        payload = jwt.decode(
+            token,
+            settings.jwt_secret_key,
+            algorithms=[settings.jwt_algorithm],
+        )
+        return int(payload["sub"])
+    except (jwt.PyJWTError, KeyError, ValueError):
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Invalid or expired token",
+        )
+
+
+def get_current_user(
+    credentials: HTTPAuthorizationCredentials = Depends(bearer_scheme),
+    db: Session = Depends(get_db),
+) -> User:
+    """Use this in any route that needs a logged-in user."""
+    user_id = decode_access_token(credentials.credentials)
+    user = db.get(User, user_id)
+    if user is None:
+        raise HTTPException(status_code=401, detail="User not found")
+    return user

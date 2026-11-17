@@ -1,39 +1,50 @@
-import token
-
+from urllib.parse import urlencode
+from sqlachemy import Depends
 import httpx
-import os
+from fastapi import  status
 
-GOOGLE_CLIENT_ID = os.getenv("GOOGLE_CLIENT_ID")
-GOOGLE_CLIENT_SECRET = os.getenv("GOOGLE_CLIENT_SECRET")
-GOOGLE_REDIRECT_URI = os.getenv("GOOGLE_REDIRECT_URI")
-
-
-GOOGLE_AUTH_URL = "http://account.google.com/o/oauth2/v2/auth"
-GOOGLE_TOKEN_URL = "https://oauth2.googleapis.com/token"
-GOOGLE_USERINFO_URL = "https://www.googleapis.com/oauth2/v3/userinfo" 
+from config import settings
+from security import auth
 
 
-def get_google_login_url() -> str:
-    """step 1:Build the URL to send the user to Google """
-    
+GOOGLE_AUTH_URL = "https://accounts.google.com/o/oauth2/v2/auth"
+GOOGLE_TOKEN_URL = "https://oauth2.googleapi.com/token"
+GOOGLE_USERINFO_URL = "https://openconnect.googleapi.com/v1/userinfo" 
+
+
+def build_loin_url(state:str)-> str:
+    """build google login page address"""
     params = {
-        "client_id": GOOGLE_CLIENT_ID,
-        "redirect_uri" :GOOGLE_REDIRECT_URI,
-        "scope" : "openid email profile"
+        "client_id": settings.google_client_id,
+        "redirect_uri": settings.google_redirect_uri,
+        "response_type": "code",
+        "scope": "openid email profile",
+        "state": state,
+        "access_type": "online",
+        "prompt": "select_account",
     }
-    query = "&".join(f"k{k}={v} for k ,v in params.items()")
-    return f"{GOOGLE_AUTH_URL}?{query}"
+    return f"{GOOGLE_AUTH_URL}?{urlencode(params)}"
 
-async def get_google_user_info(code:str) -> dict:
-  """step 2: Exchange the code Google gave y0u for the  info"""
-  async with httpx.AsyncClent() as Client:
-      token_respoonse = await client.post(GOOGLE_TOKEN_URL,data={
-          "code":code,
-          "client_id": GOOGLE_CLIENT_ID,
-          "client_secret":GOOGLE_CLIENT_SECRET,
-          "redirect_uri":GOOGLE_REDIRECT_URI,
-          "grant_type":"authorization_code"
-      })
-      
-token_data = token_reponse.json
-google_access_token = token_data.get("")
+async def exchange_code_for_token(code:str) -> dict:
+    """Job 2:trade the tempoerary 'code' for an access token."""
+    data = {
+        "code":code,
+        "client_id":settings.google_client_id,
+        "client_secret":settings.google_client_secret,
+        "redirect_uri":settings.google_redirect_uri,
+        "grant_type":"authorization_code",
+    }
+    async with httpx.AsyncClient() as client:
+        response = await client.post(GOOGLE_TOKEN_URL,data=data)
+    response.raise_for_status()
+    return response.json() 
+
+async def get_user_info(access_token:str) -> dict:
+    """Job 3:ask Google who this user is"""
+    
+    headers = {"Authorization:"f"Barrer{access_token}"}
+    async with httpx.AsyncClient() as client:
+        response = await client.get(GOOGLE_USERINFO_URL,headers=headers)
+    response.raise_for_status()
+    return response.json()
+    
