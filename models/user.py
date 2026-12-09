@@ -12,7 +12,7 @@ class User(Base):
     
     id:Mapped[int] = mapped_column(primary_key=True)
     email:Mapped[str] = mapped_column(String,unique=True,index=True)
-    name = Mapped[str] = mapped_column(String,unique=True)
+    name: Mapped[str] = mapped_column(String)
     google_id:Mapped[str] = mapped_column(String,unique=True,index=True)
     created_at:Mapped[datetime] = mapped_column(
         DateTime(timezone=True),

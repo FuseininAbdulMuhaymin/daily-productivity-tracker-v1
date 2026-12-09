@@ -18,6 +18,8 @@ class UserBase(BaseModel):
 
 class UserOut(UserBase):
     """What we show to the outside world (no passwords!)"""
+    model_config = ConfigDict(from_attributes=True)
+
     id: int
     email:str
     name:str
