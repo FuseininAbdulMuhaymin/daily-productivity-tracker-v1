@@ -16,7 +16,7 @@ from services import google_sso
 # Create the tables if they don't exist yet
 Base.metadata.create_all(bind=engine)
 
-app = FastAPI(title="My Google SSO App")
+app = FastAPI(title="Google SSO for my app")
 
 
 @app.get("/")
