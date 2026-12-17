@@ -3,7 +3,7 @@ from typing import Optional
 from unittest.mock import Base
 from sqlalchemy import DateTime,String
 from sqlalchemy.orm import Mapped,mapped_column
-from database import  Base 
+from database import  Base
 
 
 
