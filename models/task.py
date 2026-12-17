@@ -1,15 +1,12 @@
-from sqlalchemy import Column,Integer,String,ForeignKey
+from sqlalchemy import String
+from sqlalchemy  import Mapped, mapped_column
 from database import Base
 
-
-Class Task(Base):
+class Task(Base):
     __tablename__ = "tasks"
     
     id = Mapped[int] = mapped_column(primay_key=True)
-    category=Mapped[str] = mapped_column(String)
-    title = Mapped [str] = mapped_column(String)
-    name = Mapped[str] = mapped_column(String)
-    description =  [str] = mapped_column(String)
-    
-setup = class 
-a
+    category=Mapped[str] = mapped_column(String(100))
+    title = Mapped [str] = mapped_column(String(200))
+    description =  [str | None] = mapped_column(String(200))
+    is_done: Mapped[bool] = mapped_column(default=False)

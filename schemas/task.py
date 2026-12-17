@@ -2,9 +2,8 @@ from pydantic import BaseModel
 
 
 class TaskCreate(BaseModel):
-    category:str
     title:str
-    name:str
+    category:str
     description:str
-    
+
  

@@ -1,19 +1,18 @@
-from fastapi import APIRouter,Depends
-from schemas import 
+from fastapi import APIRouter, Depends, status
+from sqlalchemy.orm import Session
+
+from crud.task import create_task
+from database import get_db
+from models.task import Task
 from schemas.task import TaskCreate
-# from database import get_db
-from schemas.task import CreateTask
-from typing import Annotated
 
 
-router = APIRouter(prefix="/task")
+router = APIRouter(prefix="/task",tags=["task"]) 
 
-#new task
-@router.post("/task/add"):
-create_new_task(task:Annotated[TaskCreate,Depends(CreateTaskt)]):
-    category:str None = None,
-    title:str None = None,
-    name:str None = None,
-    description:str
+@router.post("/add",response_model=Task,status_code=status.HTTP_201_CREATED)
+def create_new_task(
+    task_data:TaskCreate,
+    db:Session = Depends (get_db)
+):
     
-    
+    return create_task(db,task_data)
