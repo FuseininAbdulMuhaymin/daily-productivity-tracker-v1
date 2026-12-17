@@ -34,4 +34,4 @@ def task_update(task_id:int,db:Session(get_db))
 
 task_updates = Task.id = task_id
  
-if task_updates not t
+    return task_update
