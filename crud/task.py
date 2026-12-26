@@ -24,7 +24,36 @@ def view_task_by_id(db:Session,task_id:int) -> Task|None:
     tasks = db.scalar(statement)
     return tasks
 
-def update_task(db:Session,task_id:int) :
-    statement = db.where task.id(Task.id = task_id)
-    task = statement.scalar
+# def update_task(db:Session,task_id:int,task_data:TakeUpdate)->None:
+#     task = db.get(Task,task_id)
+    
+    
+#     if task is None:
+#         return None
+    
+#     task.title = task_data.title
+#     task.category = task_data.category
+#     task.description = task_data.description
+#     task.is_done = task_data.is_done
+
+#     db.commit()
+#     db.refresh(task)
+
+#     return task
+
+
+def update_task( db: Session,task_id: int,task_data: TaskUpdate,) -> Task | None:
+    task = db.get(Task, task_id)
+
+    if task is None:
+        return None
+
+    update_data = task_data.model_dump(exclude_unset=True)
+
+    for field, value in update_data.items():
+        setattr(task, field, value)
+
+    db.commit()
+    db.refresh(task)
+
     return task
