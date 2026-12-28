@@ -7,7 +7,7 @@ from sqlalchemy.orm import Session
 
 from config import settings
 from database import get_db
-from models .user import User
+from models .users import User
 
 bearer_scheme = HTTPBearer()
 

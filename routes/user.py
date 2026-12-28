@@ -9,7 +9,7 @@ from sqlalchemy.orm import Session
 
 from crud.user import get_or_create_google_user
 from database import get_db
-from models.user import User
+from models.users import User
 from schemas.user import TokenOut, UserOut
 from security.jwt import create_access_token, get_current_user
 from services import google_sso
