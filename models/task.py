@@ -1,8 +1,7 @@
-from sqlalchemy import String
-from sqlalchemy.orm import Mapped, mapped_column
-from datetime import datetime
-from sqlalchemy import DateTime, String, func
+from datetime import date, datetime, time
 
+from sqlalchemy import Date, DateTime, String, Time, func
+from sqlalchemy.orm import Mapped, mapped_column
 
 from database import Base
 
@@ -14,7 +13,12 @@ class Task(Base):
     title: Mapped[str] = mapped_column(String(200))
     category: Mapped[str | None] = mapped_column(String(100), nullable=True)
     description: Mapped[str | None] = mapped_column(String(2000), nullable=True)
-    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True),nullable=False,server_default=func.now(),)
-    start_time: Mapped[datetime] = mapped_column(DateTime(timezone=True),nullable=False,)
-    end_time: Mapped[datetime] = mapped_column(DateTime(timezone=True),nullable=False,)  
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, server_default=func.now()
+    )
+    task_date: Mapped[date] = mapped_column(
+        Date, nullable=False, server_default=func.current_date()
+    )
+    start_time: Mapped[time | None] = mapped_column(Time, nullable=True)
+    end_time: Mapped[time | None] = mapped_column(Time, nullable=True)
     is_done: Mapped[bool] = mapped_column(default=False)
