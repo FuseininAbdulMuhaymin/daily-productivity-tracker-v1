@@ -22,7 +22,7 @@ class UserOut(UserBase):
 
     id: int
     email:str
-    name:str
+    name: str
     created_at:datetime
     
 class TokenOut(BaseModel):

@@ -15,11 +15,11 @@ def get_or_create_google_user(db: Session, google_profile: dict) -> User:
         user = User(
             google_id=google_id,
             email=google_profile["email"],
-            name=google_profile.get("name"),
+            name=google_profile.get("name") or google_profile["email"],
         )
         db.add(user)
     else:
-        user.name = google_profile.get("name")
+        user.name = google_profile.get("name") or google_profile["email"]
 
     db.commit()
     db.refresh(user)
